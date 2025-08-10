@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Snake - Fato ou Fake</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="instructions-btn-container">
+        <a href="instructions.html" class="instructions-btn">Instruções</a>
+        <a href="ranking.html" class="instructions-btn ranking-btn">Ranking</a>
+    </div>
+    <div class="container">
+        <h1 class="snake-title">Smart Snake</h1>
+        <h1 class="game-title">FATO OU FAKE</h1>
+        <a href="player.html" class="btn">Iniciar</a>
+        <div class="credits">Criado por Alexandre Tolentino © 2025</div>
+    </div>
+
+    <!-- Adicionar a logo -->
+    <div class="at-logo">
+        <img src="ATlogo.png" alt="AT Games Logo">
+    </div>
+
+    <script src="questions.js"></script>
+    <script>
+        // Limpar dados anteriores quando entrar na página inicial
+        localStorage.removeItem('gameState');
+        localStorage.removeItem('playerName');
+        localStorage.removeItem('usedQuestions');
+
+        function startGame() {
+            // Limpar apenas os dados do jogo atual
+            localStorage.removeItem('gameState');
+            localStorage.removeItem('playerName');
+            
+            // Não resetar o histórico de questões aqui
+            window.location.href = 'player.html';
+        }
+
+        // Adicionar função para resetar completamente (opcional)
+        function resetComplete() {
+            localStorage.clear(); // Limpa todo o localStorage
+            resetQuestionsUsage(); // Reseta a contagem de uso das questões
+        }
+    </script>
+</body>
+</html>

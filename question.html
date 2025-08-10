@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Snake - Fato ou Fake</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h2 id="question"></h2>
+        <div class="button-container">
+            <button class="btn btn-fato" onclick="checkAnswer(true)">FATO</button>
+            <button class="btn btn-fake" onclick="checkAnswer(false)">FAKE</button>
+        </div>
+        <div class="score">Pontuação: <span id="scoreValue">0</span></div>
+    </div>
+
+    <script src="questions.js"></script>
+    <script>
+        let currentQuestion;
+        const gameState = JSON.parse(localStorage.getItem('gameState'));
+        
+        // Garantir que o gameState existe
+        if (!gameState) {
+            window.location.href = 'index.html';
+        }
+
+        document.getElementById('scoreValue').textContent = gameState.score;
+
+        // Função para carregar questão
+        function loadQuestion() {
+            // Inicializar questões se necessário
+            if (unusedQuestions.length === 0) {
+                initializeQuestionsUsage();
+            }
+            
+            // Obter uma questão aleatória
+            currentQuestion = getRandomQuestion();
+            
+            // Verificar se obteve uma questão válida
+            if (!currentQuestion) {
+                console.error('Erro ao carregar questão');
+                return;
+            }
+            
+            // Exibir a questão na tela
+            const questionElement = document.getElementById('question');
+            if (questionElement) {
+                questionElement.textContent = currentQuestion.question;
+            }
+        }
+
+        function showResultScreen(success, explanation) {
+            const resultScreen = document.createElement('div');
+            resultScreen.className = 'game-over-screen';
+            
+            if (success) {
+                resultScreen.innerHTML = `
+                    <div class="game-over-content success">
+                        <h1 class="success-title">Correto!</h1>
+                        <div class="explanation">${explanation}</div>
+                        <div class="bonus-text">Bônus: +500 pontos!</div>
+                        <div class="next-level">Próximo nível: ${gameState.level + 1}</div>
+                    </div>
+                `;
+                
+                setTimeout(() => {
+                    gameState.score += 500;
+                    gameState.level++;
+                    localStorage.setItem('gameState', JSON.stringify(gameState));
+                    window.location.href = 'game.html';
+                }, 2000);
+            } else {
+                resultScreen.innerHTML = `
+                    <div class="game-over-content">
+                        <h1 class="game-over-title">Game Over</h1>
+                        <div class="final-score">Pontuação final: ${gameState.score}</div>
+                        <div class="explanation">${explanation}</div>
+                        <button class="game-over-btn" onclick="returnToHome()">Voltar</button>
+                    </div>
+                `;
+            }
+            
+            document.body.appendChild(resultScreen);
+        }
+
+        function returnToHome() {
+            localStorage.removeItem('gameState');
+            window.location.href = 'index.html';
+        }
+
+        function checkAnswer(userAnswer) {
+            if (!currentQuestion) return;
+            
+            if (userAnswer === currentQuestion.answer) {
+                if (gameState.level >= 10) {
+                    const victoryScreen = document.createElement('div');
+                    victoryScreen.className = 'game-over-screen';
+                    victoryScreen.innerHTML = `
+                        <div class="game-over-content victory">
+                            <h1 class="victory-title">Parabéns!</h1>
+                            <div class="victory-text">Você zerou o jogo!</div>
+                            <div class="final-score">Pontuação final: ${gameState.score + 500}</div>
+                            <button class="game-over-btn" onclick="returnToHome()">Voltar ao Início</button>
+                        </div>
+                    `;
+                    document.body.appendChild(victoryScreen);
+                    localStorage.removeItem('gameState');
+                } else {
+                    showResultScreen(true, currentQuestion.explanation);
+                }
+            } else {
+                const playerName = localStorage.getItem('playerName');
+                const shareUrl = window.location.origin;
+                const shareMessage = encodeURIComponent(`🎮 ${playerName} fez ${gameState.score} pontos no Smart Snake! 🐍\nJogue você também: ${shareUrl}`);
+                const whatsappUrl = `https://api.whatsapp.com/send?text=${shareMessage}`;
+
+                const resultScreen = document.createElement('div');
+                resultScreen.className = 'game-over-screen';
+                resultScreen.innerHTML = `
+                    <div class="game-over-content">
+                        <h1 class="game-over-title">Game Over</h1>
+                        <div class="final-score">Pontuação final: ${gameState.score}</div>
+                        <div class="explanation">${currentQuestion.explanation}</div>
+                        <div class="button-container">
+                            <button class="game-over-btn" onclick="returnToHome()">Voltar</button>
+                            <a href="${whatsappUrl}" target="_blank" class="share-btn">
+                                <svg class="share-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white">
+                                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564c.173.087.289.129.332.202.043.073.043.423-.101.828z"/>
+                                </svg>
+                                Compartilhar
+                            </a>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(resultScreen);
+            }
+        }
+
+        // Carregar a primeira questão quando a página carregar
+        document.addEventListener('DOMContentLoaded', loadQuestion);
+    </script>
+</body>
+</html> 

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fato ou Fake - Jogo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <audio id="gameAudio" loop>
+            <source src="cobrinha.mp3" type="audio/mp3">
+        </audio>
+        <div class="game-header">
+            <div class="player-name">Jogador: <span id="playerNameDisplay"></span></div>
+            <div class="lives">
+                <span class="heart">❤️</span>
+                <span class="heart">❤️</span>
+                <span class="heart">❤️</span>
+            </div>
+            <div class="score">Score: <span id="scoreValue">0</span></div>
+            <div class="level">Level: <span id="levelValue">1</span></div>
+        </div>
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- Adicionar controles touch para dispositivos móveis -->
+        <div class="touch-controls">
+            <div></div>
+            <button class="touch-btn" id="upBtn">↑</button>
+            <div></div>
+            <button class="touch-btn" id="leftBtn">←</button>
+            <button class="touch-btn" id="downBtn">↓</button>
+            <button class="touch-btn" id="rightBtn">→</button>
+        </div>
+    </div>
+    <script>
+        // Mostrar nome do jogador
+        const playerName = localStorage.getItem('playerName');
+        if (!playerName) {
+            window.location.href = 'index.html';
+        } else {
+            document.getElementById('playerNameDisplay').textContent = playerName;
+        }
+    </script>
+    <script src="game.js"></script>
+</body>
+</html> 

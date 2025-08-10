@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fato ou Fake - Nome do Jogador</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Jogador(a), escreva aqui seu nome</h2>
+        <input type="text" class="name-input" placeholder="Digite seu nome" required>
+        <button class="btn" onclick="startGame()">Seguir</button>
+    </div>
+
+    <script>
+        function startGame() {
+            const playerName = document.querySelector('.name-input').value;
+            if (playerName.trim() !== '') {
+                localStorage.setItem('playerName', playerName);
+                // Inicializar estado do jogo
+                localStorage.setItem('gameState', JSON.stringify({
+                    score: 0,
+                    level: 1,
+                    lives: 3,
+                    snake: [
+                        { x: 3 * 20, y: 3 * 20 },
+                        { x: 2 * 20, y: 3 * 20 },
+                        { x: 1 * 20, y: 3 * 20 }
+                    ]
+                }));
+                window.location.href = 'game.html';
+            } else {
+                alert('Por favor, digite seu nome para continuar!');
+            }
+        }
+
+        // Prevenir voltar ao jogo com estado anterior
+        localStorage.removeItem('gameState');
+    </script>
+</body>
+</html>
